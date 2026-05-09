@@ -1,0 +1,1321 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://bbxuanex.github.io/nemu-notes/pa3/syscall/">
+      
+      
+        <link rel="prev" href="../trap-cte/">
+      
+      
+        <link rel="next" href="../fs/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>系统调用 - 水木石 NEMU 学习笔记</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-header__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            水木石 NEMU 学习笔记
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              系统调用
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa1/overview/" class="md-tabs__link">
+          
+  
+  
+  PA1
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa2/overview/" class="md-tabs__link">
+          
+  
+  
+  PA2
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../overview/" class="md-tabs__link">
+          
+  
+  
+  PA3
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../appendix/bug-cases/" class="md-tabs__link">
+          
+  
+  
+  附录
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-nav__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    水木石 NEMU 学习笔记
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/expr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    表达式求值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/watchpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监视点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/isa-decode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    指令译码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/am-io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AM与IO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace体系
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trap-cte/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    异常与CTE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统调用
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统调用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        系统调用的必要性（再强化）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpuos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        权限越界后，CPU与OS的状态转移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="权限越界后，CPU与OS的状态转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ecf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        异常控制流（ECF）的微观状态转移：
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#isariscv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ISA相关：riscv系统调用号的传递
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        穿越时空的旅程 PRO
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简易文件系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    附录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    附录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/bug-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug案例库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        系统调用的必要性（再强化）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cpuos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        权限越界后，CPU与OS的状态转移
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="权限越界后，CPU与OS的状态转移">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ecf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        异常控制流（ECF）的微观状态转移：
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#isariscv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ISA相关：riscv系统调用号的传递
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        穿越时空的旅程 PRO
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>系统调用</h1>
+
+<h3 id="_1">系统调用的必要性（再强化）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<p>原因有三：
+1.  <strong>特权级僭越（物理限制）</strong>：AM API 包含对底层硬件的直接操作（如读写特定端口、配置异常入口）。执行这些操作在物理上要求 CPU 处于最高特权级（Ring 0 / M-Mode）。如果允许用户程序调用，等于把系统的最高控制权交给了不可信的第三方代码。
+2.  <strong>全局状态污染（状态机破坏）</strong>：批处理系统是一个连续流转的状态机。如果用户程序 A（即使无恶意但有 Bug）通过 AM API 破坏了全局硬件状态（如覆写了显存边界、改错了中断向量表），程序 A 结束后，系统加载程序 B 时，面对的是一个已经崩溃的硬件上下文。<strong>系统调用是保证任务切换时，系统状态绝对干净的唯一屏障。</strong>
+3.  <strong>抽象语义错位（架构设计）</strong>：AM API 是对“裸机硬件”的抽象，而用户程序需要的是对“系统资源”的抽象。强迫用户程序处理物理硬件细节，彻底破坏了软件的可移植性。</p>
+<hr />
+<h3 id="cpuos">权限越界后，CPU与OS的状态转移<a class="headerlink" href="#cpuos" title="Permanent link">&para;</a></h3>
+<p>当用户程序（U-Mode）强行执行了带有 M-Mode 标签的指令（如 <code>csrrw</code> 修改 <code>mtvec</code>），硬件安检门报警后，CPU 的微观状态会发生以下<strong>原子性（Atomic）</strong>的转移：</p>
+<h4 id="ecf">异常控制流（ECF）的微观状态转移：<a class="headerlink" href="#ecf" title="Permanent link">&para;</a></h4>
+<ol>
+<li><strong>触发异常</strong>：硬件译码器发现指令特权级要求（M） &gt; 当前特权级（U），指令执行被强行中止，<strong>绝不会</strong>修改目标 CSR。</li>
+<li><strong>硬件上下文保存（状态机切换）</strong>：<ul>
+<li><strong><code>mepc</code></strong> $\leftarrow$ 当前触发非法指令的 <code>PC</code> 值（记录案发现场）。</li>
+<li><strong><code>mcause</code></strong> $\leftarrow$ 异常号（例如 RISC-V 中 Illegal Instruction 的 Exception Code 通常为 2）。</li>
+<li><strong><code>mtval</code></strong> $\leftarrow$ 触发异常的具体指令机器码（可选，用于辅助 OS 诊断）。</li>
+</ul>
+</li>
+<li><strong>特权级与中断状态切换</strong>：<ul>
+<li><strong><code>mstatus.mpp</code></strong> $\leftarrow$ <code>U</code>（记录陷入前的特权级为 User Mode）。</li>
+<li><strong>当前特权级</strong> $\leftarrow$ <code>M-Mode</code>（硬件强制提权，进入内核态）。</li>
+<li><strong><code>mstatus.mie</code></strong> $\leftarrow$ 0（全局关闭中断，防止异常处理被嵌套打断）。</li>
+</ul>
+</li>
+<li><strong>PC 劫持（控制流转移）</strong>：<ul>
+<li><strong><code>PC</code></strong> $\leftarrow$ <strong><code>mtvec</code></strong>（强制跳转到操作系统在启动时注册好的异常处理入口）。</li>
+</ul>
+</li>
+</ol>
+<p><strong>操作系统的接管：</strong>
+此时，控制权已经安全地交还给处于 M-Mode 的操作系统。OS 的 Trap Handler 会读取 <strong><code>mcause</code></strong>，发现是 2 号异常（非法指令），再读取 <strong><code>mstatus.mpp</code></strong> 确认来自 U-Mode。
+此时，OS 作为一个冷酷的资源管理者，通常会直接向该用户进程发送 <code>SIGILL</code> 信号，将其强制杀死，并调度下一个批处理任务，从而保护了整个系统的纯洁性。</p>
+<h3 id="isariscv">ISA相关：riscv系统调用号的传递<a class="headerlink" href="#isariscv" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>如果你选择的是RISC-V, 你会发现它并不是通过<code>a0</code>来传递系统调用号. 事实上, 我们参考了RISC-V Linux的系统调用参数传递的约定: 即在RISC-V Linux上也是通过这个寄存器来传递系统调用号的. 你觉得RISC-V Linux为什么没有使用<code>a0</code>来传递系统调用号呢?</p>
+</blockquote>
+<p>A:
+我做对的地方
+思考方向完全正确，精准命中了系统设计的两个核心痛点：
+1.  <strong>锁定 ABI 约束</strong>：你立刻意识到这与“函数调用约定（ABI）”强相关，没有去硬件微架构（如流水线）里瞎找原因，大方向毫无偏差。
+2.  <strong>发现“老幺”的特殊生态位</strong>：你观察到 <code>a7</code> 是参数寄存器中的最后一个。绝大多数系统调用参数极少（通常 1~4 个），<code>a7</code> 长期处于<strong>闲置状态</strong>。
+3.  <strong>直击“冲突与破坏”的本质</strong>：你推测是为了避免“参数”和“系统调用号”对寄存器的争夺。你敏锐地意识到，控制信息（调用号）和数据流（参数）如果混用高频寄存器，必然会导致数据被破坏。</p>
+<p>架构级的标准解答（需要补全的底层逻辑）
+RISC-V Linux 做出这个决定的根本原因，可以降维概括为两个第一性原理：<strong>“零成本抽象”</strong>与<strong>“状态机保护”</strong>。
+1. 消除数据腾挪开销（Zero-Cost Abstraction）
+*   <strong>如果用 <code>a0</code> 传调用号</strong>：根据 C 语言 ABI，用户态调用 <code>write(fd, buf, len)</code> 时，<code>fd</code> 默认在 <code>a0</code>。为了把 <code>a0</code> 腾出来放 <code>SYS_write</code>，标准库必须写一堆汇编，把 <code>a2</code> 移到 <code>a3</code>，<code>a1</code> 移到 <code>a2</code>，<code>a0</code> 移到 <code>a1</code>。这会带来无意义的指令开销和延迟。
+*   <strong>标准解法 (<code>a7</code>)</strong>：C 编译器排布好的 <code>a0~a2</code> 参数<strong>原地不动</strong>。标准库只需要加一条 <code>li a7, SYS_write</code>，直接 <code>ecall</code> 进内核。完美实现了 C 语言到系统调用的“零开销映射”。
+2. 保护控制流上下文，防止返回值覆写（Context Preservation）
+*   <strong>如果用 <code>a0</code> 传调用号</strong>：系统调用结束时，内核必须把<strong>返回值</strong>（如成功读取的字节数、或错误码 <code>-1</code>）写回 <code>a0</code>。此时，原本存在 <code>a0</code> 里的 <code>SYS_write</code> 就被彻底抹除了。
+*   <strong>致命后果</strong>：如果系统调用执行到一半被硬件中断或信号打断，内核需要“重启”这个系统调用时，会发现<strong>系统调用号已经丢失</strong>。
+*   <strong>标准解法 (<code>a7</code>)</strong>：将控制流（<code>a7</code> 存调用号）与数据流（<code>a0</code> 存返回值）在物理寄存器上彻底隔离。无论 <code>a0</code> 怎么被覆写，<code>a7</code> 里的调用号稳如泰山，内核随时可以安全地重启状态机。</p>
+<h3 id="pro">穿越时空的旅程 PRO<a class="headerlink" href="#pro" title="Permanent link">&para;</a></h3>
+<p>hello 程序的前世今生：它从哪里来，到哪里去</p>
+<p>在 PA 的执行模型里，<code>navy-apps/tests/hello/hello.c</code> 先被编译、链接成 ELF 可执行文件。这个 ELF 并不会一开始就在“可执行内存”里运行，而是先作为镜像内容存放在文件系统镜像中（实验环境里可理解为 ramdisk 上的程序文件）。</p>
+<p>系统启动后，Nanos-lite 通过 <code>loader()</code> 加载用户程序。加载过程的关键不是“把 ELF 头映射到内存”，而是：</p>
+<ol>
+<li>从 ramdisk 读出 ELF 头；</li>
+<li>解析 program header；</li>
+<li>对每个 <code>PT_LOAD</code> 段，把 <code>filesz</code> 字节拷贝到该段的目标地址；</li>
+<li>若 <code>memsz &gt; filesz</code>，对剩余区域清零（即 <code>.bss</code>）；</li>
+<li>取 ELF 的入口地址 <code>e_entry</code> 作为程序第一条指令地址。</li>
+</ol>
+<p>因此，hello “为什么出现在某个内存位置”，本质上是由链接脚本与 ELF 段信息共同决定的：链接时已经确定了各段的虚拟地址，加载器按这些地址把段放入内存。</p>
+<hr />
+<p>程序真正开始执行时，CPU 并不是“随便跳到某地址”，而是通过内核建立的执行上下文切换到 <code>e_entry</code>，从 hello 的第一条指令开始运行。<br />
+hello 在运行期间会调用库函数；当库函数需要操作系统服务（如 <code>write</code>、<code>brk</code>）时，会通过系统调用触发 <code>ecall</code>：</p>
+<ul>
+<li>用户态执行 <code>ecall</code>；</li>
+<li>ISA/AM trap 框架保存现场并构造上下文（Context）；</li>
+<li>进入统一异常入口（trap 汇编）后调用 C 级事件分发；</li>
+<li><code>do_event</code>/<code>do_syscall</code> 根据系统调用号执行 <code>SYS_write</code>、<code>SYS_brk</code> 等；</li>
+<li>把返回值写回约定寄存器（如 <code>GPRx</code>）；</li>
+<li>恢复上下文，返回到原执行流继续执行下一条指令。</li>
+</ul>
+<hr />
+<p>对“字符如何到终端”的主线可概括为：</p>
+<p><code>hello -&gt; libc封装(如printf/write) -&gt; ecall -&gt; SYS_write -&gt; 串口输出例程(putch) -&gt; 终端显示</code></p>
+<p>当 hello 调用 <code>printf()</code> 或 <code>write()</code> 时，用户态最终会执行到库里的 <code>_write()</code> 封装，再通过内联汇编触发 <code>ecall</code>，把系统调用号（<code>SYS_write</code>）和参数（<code>fd</code>、<code>buf</code>、<code>len</code>）放入约定寄存器。<br />
+CPU 因 <code>ecall</code> 进入异常/中断处理流程，保存现场后交给 Nanos-lite 的系统调用分发逻辑（<code>do_syscall</code>）。内核识别到 <code>SYS_write</code> 后，若 <code>fd</code> 为 <code>1/2</code>（stdout/stderr），就把 <code>buf</code> 指向的字符逐个交给串口输出函数（如 <code>putch</code>）。<br />
+<code>putch</code> 再通过 AM 提供的底层 I/O 机制把字符发送到模拟串口设备，最终由仿真器/终端前端显示出来。<br />
+系统调用返回写入字节数后，控制流恢复到用户程序，hello 继续执行下一条指令并重复这一过程，于是我们在终端上看到持续输出。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1605 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://bbxuanex.github.io/nemu-notes/pa3/fs/">
+      
+      
+        <link rel="prev" href="../syscall/">
+      
+      
+        <link rel="next" href="../../appendix/bug-cases/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>简易文件系统 - 水木石 NEMU 学习笔记</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#_1" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-header__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            水木石 NEMU 学习笔记
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              简易文件系统
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa1/overview/" class="md-tabs__link">
+          
+  
+  
+  PA1
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa2/overview/" class="md-tabs__link">
+          
+  
+  
+  PA2
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../overview/" class="md-tabs__link">
+          
+  
+  
+  PA3
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../appendix/bug-cases/" class="md-tabs__link">
+          
+  
+  
+  附录
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-nav__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    水木石 NEMU 学习笔记
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/expr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    表达式求值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/watchpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监视点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/isa-decode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    指令译码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/am-io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AM与IO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa2/trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace体系
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trap-cte/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    异常与CTE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../syscall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统调用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简易文件系统
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简易文件系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        （简易）文件系统
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一切皆文件
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一切皆文件">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么认为对每个设备进行系统调用是低可行性的？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对于一切皆文件——水木石的思考
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="对于一切皆文件——水木石的思考">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对水木石的思考——的一点思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        能否复用？能，而且有具体操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        功能实现的套路与哲学——水木石的思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-down-specification-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &gt;本质——路径依赖——自顶向下的规约与架构设计 (Top-Down Specification &amp; Architecture)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="&gt;本质——路径依赖——自顶向下的规约与架构设计 (Top-Down Specification &amp; Architecture)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rrm-requirement-resource-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需求思考：RRM (Requirement-Resource-Mapping) 架构思维模型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ndl_getticks-rrm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 简要案例：NDL_GetTicks 的 RRM 推演
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        编码细节+需求与原理的双重刺穿
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="编码细节+需求与原理的双重刺穿">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#architecture-insights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        架构认知升级 (Architecture Insights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需求在系统中的思考方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    附录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    附录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/bug-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug案例库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        （简易）文件系统
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一切皆文件
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一切皆文件">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么认为对每个设备进行系统调用是低可行性的？
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对于一切皆文件——水木石的思考
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="对于一切皆文件——水木石的思考">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对水木石的思考——的一点思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        能否复用？能，而且有具体操作
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        功能实现的套路与哲学——水木石的思考
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-down-specification-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &gt;本质——路径依赖——自顶向下的规约与架构设计 (Top-Down Specification &amp; Architecture)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="&gt;本质——路径依赖——自顶向下的规约与架构设计 (Top-Down Specification &amp; Architecture)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#rrm-requirement-resource-mapping" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需求思考：RRM (Requirement-Resource-Mapping) 架构思维模型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ndl_getticks-rrm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        💡 简要案例：NDL_GetTicks 的 RRM 推演
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        编码细节+需求与原理的双重刺穿
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="编码细节+需求与原理的双重刺穿">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#architecture-insights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        架构认知升级 (Architecture Insights)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        需求在系统中的思考方式
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>简易文件系统</h1>
+
+<h3 id="_1">（简易）文件系统<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>貌似没有带来新的系统观，于是没有很多感悟，仅仅是OS的抽象落地了。。。。。。
+*  了解需求（对接讲义，需求和系统级的实现有不同，教学级实现一般个性化）
+*  状态机心流（在脑子里构思，纸上大概写一下执行流，控制流）
+*  确定约束（对接手册具体细节，以及框架代码中具体数据类型实现，考虑需求转换可行性）
+*  实现最小闭环（整个机制流畅通过测试）
+*  优化（strace配套，个性化实现）</p>
+</blockquote>
+<h3 id="_2">一切皆文件<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<h4 id="_3">为什么认为对每个设备进行系统调用是低可行性的？<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h4>
+<hr />
+<p>先建立基准：syscall 的本质是什么？
+syscall 是<strong>内核对外暴露的、有限且稳定的服务接口</strong>。
+关键词：<strong>有限、稳定</strong>。</p>
+<hr />
+<p>核心矛盾：设备空间是<strong>开放集合</strong>，syscall 表是<strong>封闭集合</strong>
+| | 设备 | syscall 表 |
+|---|---|---|
+| 规模 | 无上界，随硬件发展持续增长 | 有限，x86 Linux 目前约 300+ |
+| 变化 | 随时可以接入新设备 | <strong>ABI 级别的承诺，几乎不可变</strong> |
+| 多样性 | 每类设备语义完全不同 | 必须在编译内核时静态确定 |
+<strong>根本矛盾</strong>：你无法用一个静态的、有限的表，去覆盖一个动态的、无界的集合。</p>
+<hr />
+<p>具体的不可行性
+<strong>① 数量爆炸且无法穷举</strong>
+鼠标、键盘、磁盘、网卡、GPU、声卡、摄像头……
+每类设备的每种操作都要一个 syscall 号，
+这个表<strong>在设计时就无法写完</strong>，更无法预见未来设备。
+<strong>② 接入新设备 = 修改内核 ABI</strong>
+新设备需要新 syscall → 内核版本变动 → 所有依赖旧接口的用户程序面临兼容性断裂。
+这违背了 OS 最基本的职责：<strong>对上层提供稳定抽象</strong>。
+<strong>③ 用户程序必须感知设备类型</strong>
+程序要操作设备，必须知道"这是什么设备，该调哪个 syscall"。
+这意味着<strong>设备的硬件细节泄漏到了用户态</strong>——抽象彻底失败。</p>
+<hr />
+<p>一句话总结</p>
+<blockquote>
+<p>设备是<strong>运行时动态接入的开放世界</strong>，而 syscall 表是<strong>编译时静态确定的封闭接口</strong>。用封闭接口直接对接开放世界，在工程上根本无法成立。
+"一切皆文件"的本质，就是在两者之间插入一个<strong>语义稳定的中间层</strong>，把无界的设备操作，折叠进有界的 <code>open/read/write/close</code> 原语里。</p>
+</blockquote>
+<h4 id="_4">对于一切皆文件——水木石的思考<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h4>
+<p><strong>设备的本质</strong>：人类直接需求的硬件化表达。用户程序是人类需求的软件化表达。两者同属<strong>需求语义空间</strong>——无界、异构、不可枚举。</p>
+<p><strong>syscall 直接抽象设备为何失败</strong>：试图在需求语义空间上建立有限映射，数学上不可能。不是因为设备"太多"或"差异太大"这种工程表象，而是<strong>用有限接口覆盖无界空间，在逻辑上就不成立</strong>。</p>
+<p><strong>破局：换抽象维度</strong>：放弃在语义层抽象，下沉到物理层。所有设备无论语义多复杂，在物理层只做一件事——<strong>在某地址空间上读写二进制序列</strong>。这个维度有界、同构、可被有限原语完备覆盖。</p>
+<p><strong>"扁平化"的代价与收益</strong>：将设备从需求空间压扁投影到物理空间，代价是<strong>主动丢弃语义</strong>；收益是获得稳定、有限、同构的接口。丢失的语义不是消失了，而是<strong>责任上移</strong>，交由用户程序和库自行重建。</p>
+<p><strong>结论</strong>："一切皆文件"不是一个工程技巧，而是一次<strong>抽象维度的根本性转换</strong>：内核不理解设备在说什么，只负责搬运字节；意义由人来赋予。</p>
+<h5 id="_5">对水木石的思考——的一点思考<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h5>
+<p><strong>本体论优先（Ontology First）</strong>：</p>
+<blockquote>
+<p>在问"怎么做"之前，先问"这个东西本质上是什么"。</p>
+</blockquote>
+<p>大多数人的路径：
+<div class="highlight"><pre><span></span><code>现象 → 工程解法 → 记住结论
+</code></pre></div></p>
+<p>水木石的路径：
+<div class="highlight"><pre><span></span><code>现象 → 追问本质 → 本质暴露矛盾 → 矛盾逼出解法 → 结论是推导的必然
+</code></pre></div></p>
+<p>后者的结论<strong>不需要记忆</strong>，因为它是可以被重新推导出来的。</p>
+<hr />
+<h5 id="_6">能否复用？能，而且有具体操作<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h5>
+<p>这不是灵光一现，它是一个可以显式执行的方法：</p>
+<p><strong>① 对任何设计决策，先做本体论定位</strong></p>
+<blockquote>
+<p>"X 的本质是什么？它属于哪个空间？有什么固有属性？"</p>
+</blockquote>
+<p><strong>② 找空间之间的结构性矛盾</strong></p>
+<blockquote>
+<p>"现有方案试图在什么空间上操作？这个空间的属性和需求兼容吗？"</p>
+</blockquote>
+<p><strong>③ 矛盾不可调和时，换维度而不是修补</strong></p>
+<blockquote>
+<p>"有没有另一个空间，其固有属性天然匹配需求？"</p>
+</blockquote>
+<hr />
+<p>这个方法有一个容易失效的地方：<strong>本体论定位做错了，后续推导全部作废</strong>。</p>
+<p>把设备定位为"需求空间的东西"是准确的，所以推导成立。但如果第一步定位偏了，逻辑链越严密，跑偏越远。</p>
+<p>所以复用这个方法时，<strong>第一步的定位需要反复质疑</strong>，不能因为后续推导流畅就认为前提正确。</p>
+<h4 id="_7">功能实现的套路与哲学——水木石的思考<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h4>
+<h2 id="top-down-specification-architecture">&gt;本质——路径依赖——<strong>自顶向下的规约与架构设计 (Top-Down Specification &amp; Architecture)</strong><a class="headerlink" href="#top-down-specification-architecture" title="Permanent link">&para;</a></h2>
+<h5 id="rrm-requirement-resource-mapping">需求思考：RRM (Requirement-Resource-Mapping) 架构思维模型<a class="headerlink" href="#rrm-requirement-resource-mapping" title="Permanent link">&para;</a></h5>
+<p><strong>阻抗匹配 (Impedance Matching)</strong>。一个成熟的系统工程师在写下第一行代码前，必须在脑内或白板上完成以下四个步骤：</p>
+<ul>
+<li>
+<ol>
+<li>目标规约 (Target Specification)</li>
+</ol>
+</li>
+<li><strong>定义</strong>：剥离所有实现细节，用最精确的语言描述最终状态与约束。</li>
+<li>
+<p><strong>关注点</strong>：输入是什么？输出是什么？生命周期是什么？有哪些隐藏的非功能性约束（如时间复杂度、单调性）？</p>
+</li>
+<li>
+<ol>
+<li>资源盘点 (Resource Inventory)</li>
+</ol>
+</li>
+<li><strong>定义</strong>：向下看，底层（硬件、OS、库）为你提供了哪些原语 (Primitives)？</li>
+<li>
+<p><strong>关注点</strong>：这些原语的数据结构、单位、精度、副作用是什么？</p>
+</li>
+<li>
+<ol>
+<li>阻抗匹配 (Impedance Matching / Gap Analysis)</li>
+</ol>
+</li>
+<li>
+<p><strong>定义</strong>：对比“目标规约”与“底层资源”，精准定位它们在<strong>维度、单位、状态</strong>上的断层 (Gap)。</p>
+</li>
+<li>
+<ol>
+<li>逻辑合成 (Logic Synthesis)</li>
+</ol>
+</li>
+<li><strong>定义</strong>：设计转换逻辑（数学运算、状态机、缓冲机制）来填补断层。</li>
+</ul>
+<h5 id="ndl_getticks-rrm">💡 简要案例：<code>NDL_GetTicks</code> 的 RRM 推演<a class="headerlink" href="#ndl_getticks-rrm" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>1. 目标规约</strong>：需要一个函数，返回自 <code>NDL_Init</code> 被调用起，经过的<strong>毫秒数 (ms)</strong>。类型为 <code>uint32_t</code>。要求<strong>相对时间</strong>。</li>
+<li><strong>2. 资源盘点</strong>：底层只有 <code>gettimeofday</code>。它返回的是自 1970 年以来的<strong>绝对时间</strong>，单位是<strong>秒 (s) 和微秒 (us)</strong>，数据结构是 <code>struct timeval</code>。</li>
+<li><strong>3. 阻抗匹配 (断层分析)</strong>：<ul>
+<li><em>单位断层</em>：底层是 s 和 us，目标是 ms。</li>
+<li><em>维度断层</em>：底层是绝对时间，目标是相对时间。</li>
+<li><em>类型断层</em>：底层是结构体，目标是 32 位无符号整数。</li>
+</ul>
+</li>
+<li><strong>4. 逻辑合成</strong>：<ul>
+<li>解决单位断层：$$ms = s \times 1000 + us / 1000$$。</li>
+<li>解决维度断层：在 <code>NDL_Init</code> 中引入全局静态变量 <code>boot_time</code> 记录初始绝对时间。每次调用时计算差值：$$\Delta t = current_time - boot_time$$。</li>
+<li>解决类型断层：将计算结果强制转换为 <code>uint32_t</code>。</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h4 id="_8">编码细节+需求与原理的双重刺穿<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h4>
+<blockquote>
+<p>（综合性能考虑）与（编码逻辑链路）</p>
+</blockquote>
+<h5 id="architecture-insights">架构认知升级 (Architecture Insights)<a class="headerlink" href="#architecture-insights" title="Permanent link">&para;</a></h5>
+<ol>
+<li><strong>路径分离 (Cold/Hot Path Isolation)</strong></li>
+<li><strong>反思</strong>：模块在用户层被调用时，必须基于其<strong>执行频率</strong>指导编码。</li>
+<li><strong>实践</strong>：<code>poll_event</code> 属于极高频的数据流（Fast Path），每秒执行成千上万次。寻找文件 (<code>fs_open</code>) 和变量初始化属于控制流（Slow Path），必须剥离并前置到初始化函数中。否则将引发严重的性能雪崩（如游戏掉帧）。</li>
+</ol>
+<h5 id="_9">需求在系统中的思考方式<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h5>
+<ul>
+<li><strong>双向推演模型 (Bi-directional Deduction)</strong>
+  面对贯穿全栈的复杂链路，单向追踪极易迷失。必须采用“两头堵截法”：</li>
+<li><strong>Top-Down</strong>：从用户态 <code>read</code> -&gt; Syscall (<code>a0</code> 寄存器传递) -&gt; VFS (<code>fs_read</code>)。</li>
+<li><strong>Bottom-Up</strong>：从物理按键 -&gt; SDL 窗口捕获 -&gt; MMIO 寄存器 -&gt; <code>events_read</code> 插桩 (<code>printf</code> 验证)。
+  通过双向推演，在中间层（VFS 路由）完成逻辑闭环。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
