@@ -1,0 +1,46 @@
+site_name: 水木石 NEMU 学习笔记
+site_url: https://bbxuanex.github.io/nemu-notes
+repo_url: https://github.com/bbxuanex/nemu-notes
+repo_name: yourname/nemu-notes
+
+theme:
+  name: material
+  language: zh
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - toc.follow
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - tables
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+
+nav:
+  - 首页: index.md
+  - PA1:
+      - 总览: pa1/overview.md
+      - 表达式求值: pa1/expr.md
+      - 监视点: pa1/watchpoint.md
+  - PA2:
+      - 总览: pa2/overview.md
+      - 指令译码: pa2/isa-decode.md
+      - AM与IO: pa2/am-io.md
+      - Trace体系: pa2/trace.md
+  - PA3:
+      - 总览: pa3/overview.md
+      - 异常与CTE: pa3/trap-cte.md
+      - 系统调用: pa3/syscall.md
+      - 简易文件系统: pa3/fs.md
+  - 附录:
+      - Bug案例库: appendix/bug-cases.md
+      - 术语表: appendix/glossary.md
