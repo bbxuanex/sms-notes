@@ -1,0 +1,1855 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://bbxuanex.github.io/nemu-notes/pa2/isa-decode/">
+      
+      
+        <link rel="prev" href="../overview/">
+      
+      
+        <link rel="next" href="../am-io/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>指令译码 - 水木石 NEMU 学习笔记</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#12624253h" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-header__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            水木石 NEMU 学习笔记
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              指令译码
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  首页
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa1/overview/" class="md-tabs__link">
+          
+  
+  
+  PA1
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../overview/" class="md-tabs__link">
+          
+  
+  
+  PA2
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pa3/overview/" class="md-tabs__link">
+          
+  
+  
+  PA3
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../appendix/bug-cases/" class="md-tabs__link">
+          
+  
+  
+  附录
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="水木石 NEMU 学习笔记" class="md-nav__button md-logo" aria-label="水木石 NEMU 学习笔记" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    水木石 NEMU 学习笔记
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bbxuanex/nemu-notes" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    yourname/nemu-notes
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA1
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/expr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    表达式求值
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa1/watchpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监视点
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    指令译码
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    指令译码
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#12624253h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.26：24,25两天玩耍后对计算机运行过程的更深的理解（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.26：24,25两天玩耍后对计算机运行过程的更深的理解（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        读讲义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总结与信心
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1273h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.27：由立即数字节序之问生发出的联想与感悟（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.27：由立即数字节序之问生发出的联想与感悟（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        无ai辅助仅读讲义，找到指令补写的方法与入口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟器的本质与字节序
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1284h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.28：缓慢进展铺垫后理解与认知的井喷（4h）⚡🧠🧠🧠🧠🧠
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.28：缓慢进展铺垫后理解与认知的井喷（4h）⚡🧠🧠🧠🧠🧠">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#isa-agnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、 框架层如何兼容多架构 (ISA Agnostic)*
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inst_fetchpc-len" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、 取指函数 inst_fetch(pc, len) 深度解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decode_exec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、译码与执行详解——decode_exec展开后
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、译码与执行详解——decode_exec展开后">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#macro-expansion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        准备阶段 (Macro Expansion)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pattern-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        解析阶段 (Pattern Parsing)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        匹配阶段 (Matching)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execute-escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        执行与逃生 (Execute &amp; Escape)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、更新pc
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#makefile-nemu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        自动化：Makefile 充当了连接主机工具链与 NEMU 运行时的桥梁，实现了从源码到模拟器运行的全链路自动化。
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#knowledge-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        技术债清单（Knowledge Inventory）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1293h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.29：汇编指令补充过程中的收获（指令本身的二进制表示内涵）🕊️（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.29：汇编指令补充过程中的收获（指令本身的二进制表示内涵）🕊️（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对立即数分布规则（很不规则的但确实规则的规则）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1303h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.30：汇编指令补充过程中的收获（指令所实现操作中的位）🕊️（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.30：汇编指令补充过程中的收获（指令所实现操作中的位）🕊️（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        警惕“惯性思维”、符号扩展（SEXT）的隐形陷阱
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../am-io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AM与IO
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trace/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trace体系
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PA3
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    PA3
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa3/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa3/trap-cte/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    异常与CTE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa3/syscall/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统调用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pa3/fs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简易文件系统
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    附录
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    附录
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/bug-cases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bug案例库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../appendix/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#12624253h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.26：24,25两天玩耍后对计算机运行过程的更深的理解（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.26：24,25两天玩耍后对计算机运行过程的更深的理解（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        读讲义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总结与信心
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1273h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.27：由立即数字节序之问生发出的联想与感悟（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.27：由立即数字节序之问生发出的联想与感悟（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        无ai辅助仅读讲义，找到指令补写的方法与入口
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        模拟器的本质与字节序
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1284h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.28：缓慢进展铺垫后理解与认知的井喷（4h）⚡🧠🧠🧠🧠🧠
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.28：缓慢进展铺垫后理解与认知的井喷（4h）⚡🧠🧠🧠🧠🧠">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#isa-agnostic" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、 框架层如何兼容多架构 (ISA Agnostic)*
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inst_fetchpc-len" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、 取指函数 inst_fetch(pc, len) 深度解析
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decode_exec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、译码与执行详解——decode_exec展开后
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、译码与执行详解——decode_exec展开后">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#macro-expansion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        准备阶段 (Macro Expansion)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pattern-parsing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        解析阶段 (Pattern Parsing)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#matching" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        匹配阶段 (Matching)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execute-escape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        执行与逃生 (Execute &amp; Escape)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、更新pc
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#makefile-nemu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        自动化：Makefile 充当了连接主机工具链与 NEMU 运行时的桥梁，实现了从源码到模拟器运行的全链路自动化。
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#knowledge-inventory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        技术债清单（Knowledge Inventory）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1293h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.29：汇编指令补充过程中的收获（指令本身的二进制表示内涵）🕊️（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.29：汇编指令补充过程中的收获（指令本身的二进制表示内涵）🕊️（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        对立即数分布规则（很不规则的但确实规则的规则）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1303h" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        📅 1.30：汇编指令补充过程中的收获（指令所实现操作中的位）🕊️（3h）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="📅 1.30：汇编指令补充过程中的收获（指令所实现操作中的位）🕊️（3h）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sext" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        警惕“惯性思维”、符号扩展（SEXT）的隐形陷阱
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+  <h1>指令译码</h1>
+
+<h3 id="12624253h">📅 1.26：24,25两天玩耍后对计算机运行过程的更深的理解（3h）<a class="headerlink" href="#12624253h" title="Permanent link">&para;</a></h3>
+<h4 id="_1">读讲义<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h4>
+<blockquote>
+<p>一头雾水，什么都不懂，并对立即数产生了极大的疑惑与不解。
+跟着讲义继续进行下去，花了估计两个小时之久实现了NEMU本体代码的跟踪调试：
+存在一些抽象的地方一开始没有理解（本体程序在运行上竟然依赖客户程序的执行的调试，感到不可惊诧且难以理解），但后来醒悟：</p>
+</blockquote>
+<p>心得：Host 与 Guest 的执行流差异————
+操作差异：终端的 si 是客户程序的指令级步进；VS Code 的 F10/F11 是模拟器的源码级步进。
+映射关系：Guest 的 1 步 = Host 的 N 步。
+在未打断点时，si 触发 NEMU 内部快速执行完一次 cpu_exec(1) 循环。
+在打断点时，通过 IDE 逐步执行 C 代码，实际上是在解剖这一条指令的生命周期（Fetch -&gt; Decode -&gt; Execute）。
+调试意义：客户程序的“不动”是因为我在底层拦截了它的时间流。只有底层 C 代码逻辑正确执行完毕，上层的客户程序才能正确“迈步”。如果底层指令未实现（Panic），客户程序就会永远停在世界的尽头。</p>
+<h4 id="_2">总结与信心<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h4>
+<p>虽然今天下午进展极其缓慢，也几乎没有进展，但是学会跟踪调试底层代码，并且明晰底层代码和客户代码的关系，后面再了解相关底层进程可以有很聪明的稳妥的办法了。
+但也不免生出一点忧虑：下午对底层代码的跟踪调试，部分照着讲义能进行操作，其余文件配置几乎都是跟着gemini3pro搞的，虽然自己也能明白一点原理，但他妈的遇到这些纷繁复杂的问题还是没法自己独立地，三下五除二地解决，以后再遇到类似情况，又是极其麻烦的一通折腾。</p>
+<h3 id="1273h">📅 1.27：由立即数字节序之问生发出的联想与感悟（3h）<a class="headerlink" href="#1273h" title="Permanent link">&para;</a></h3>
+<h4 id="ai">无ai辅助仅读讲义，找到指令补写的方法与入口<a class="headerlink" href="#ai" title="Permanent link">&para;</a></h4>
+<p>还行吧，就是在指定目录下面编译文件（几乎肯定是错的），然后看反汇编文件（或者报错信息直接看少什么指令）</p>
+<h4 id="_3">模拟器的本质与字节序<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h4>
+<p><em>最高潮的发言：</em>
+<em>实际的逻辑是：因为我是模拟器，虚拟机，所以不得不从主机（物理机）的硬件来走我自己的数据，
+</em>而为了数据在流过物理硬件后就像没有流过一样（让他看起来好像只在我这个架构上运行），我需要保证主机和虚拟机的架构差异对我的数据流没有干扰，，因此考虑字节序，这也就是这两个问题的核心考察</p>
+<p><em>ai总结</em>
+1.旧认知：NEMU 是一个独立的“虚拟机器”，程序在里面自主运行。</p>
+<blockquote>
+<p>新认知：NEMU 本质上是 “ISA 模拟器 + 硬件差异弥合器”。
+软件无自主性：模拟器只是代码（剧本），真正执行读写操作的永远是宿主机（Host）的物理 CPU。
+API 视角：模拟器是面向宿主机硬件的一层 API 接口，它的职责是调用宿主机的能力来模拟目标架构的行为。</p>
+</blockquote>
+<ol>
+<li>字节序问题的本质逻辑<blockquote>
+<p>字节序冲突的根源在于<strong>“存储”与“解释”的分离</strong>：</p>
+</blockquote>
+</li>
+</ol>
+<p>谁决定存储（摆放顺序）？ &gt; Guest（目标架构）。
+二进制文件（bin）一旦编译生成，字节序就固化了（x86 为小端，68k 为大端）。
+加载到内存（pmem）时，是原封不动的字节流搬运。
+谁决定解释（读取视角）？ &gt; Host（宿主架构）。
+物理 CPU 只能按照自己的硬件连线逻辑（端序）去理解内存中的数据。</p>
+<ol>
+<li>
+<p>判定
+是否需要进行字节序翻转（Swap），仅取决于以下公式：</p>
+<blockquote>
+<p>Need Swap=(Guest架构端序≠Host架构端序)
+只要两者不一致，模拟器（中间层）就必须介入进行“欺骗”。</p>
+</blockquote>
+</li>
+<li>
+<p>哲学思考：透明性（Transparency）
+虚拟化的终极目标是<strong>“透明”</strong>。
+数据流经了宿主机的物理电路，受到了宿主机特性的干扰。</p>
+<blockquote>
+<p>模拟器的代码必须消除这种干扰，让数据<strong>“看起来”</strong>像是从未流过宿主机，而是在纯粹的目标架构中流动。
+<em>“弥合差异”就是为了维持这种“完美的幻象”。</em></p>
+</blockquote>
+</li>
+</ol>
+<h3 id="1284h">📅 1.28：缓慢进展铺垫后理解与认知的井喷（4h）⚡🧠🧠🧠🧠🧠<a class="headerlink" href="#1284h" title="Permanent link">&para;</a></h3>
+<h4 id="isa-agnostic">一、 框架层如何兼容多架构 (ISA Agnostic)*<a class="headerlink" href="#isa-agnostic" title="Permanent link">&para;</a></h4>
+<p>核心机制：通过 宏定义 (Macros) 和 构建系统 (Build System) 实现隔离与多态。
+实现方式：
+Kconfig 生成配置宏（如 CONFIG_ISA_riscv32）。
+Makefile 根据配置选择编译特定的架构目录（src/isa/riscv32/ vs x86/）。
+上层统一的接口函数，如isa_exec_once（）</p>
+<h4 id="inst_fetchpc-len">二、 取指函数 inst_fetch(pc, len) 深度解析<a class="headerlink" href="#inst_fetchpc-len" title="Permanent link">&para;</a></h4>
+<p><strong>len (指令长度) 的意义：</strong>
+决定了 PC 指针在取完当前指令后，向后移动的字节步长。
+定长指令集（RISC-V/MIPS）：len 固定（如 4 ）。
+变长指令集（x86）：len 动态变化，取决于当前指令的编码格式。
+len 由 ISA 规范决定
+vaddr (虚拟地址) 的意义：
+代表内存地址，其数据类型宽度（uint32_t vs uint64_t）由机器字长决定。</p>
+<blockquote>
+<p>由此衍生，为什么对主程序的调试必须要有一个客户程序在跑才能实现？因为主程序是模拟cpu，需要吃指令才能动起来，因此必须要编译运行一个客户程序，交叉编译产生指令给NEMU吃</p>
+</blockquote>
+<p>交叉编译 (Cross Compilation)：
+在主机（x86）上生成目标架构（RISC-V）的可执行代码。
+因为主机无法直接运行非本机架构的指令，必须通过模拟器解释执行。
+加载机制 (Loading)：
+NEMU 启动时，通过 fread 将客户程序的二进制文件（.bin）直接拷贝到模拟的物理内存数组（pmem[]）中。
+视角转换：主机眼中的“数组赋值”，就是客户机眼中的“程序装载”。</p>
+<p><strong>NEMU 指令流控制——dnpc 与 snpc 的辩证关系</strong>
+核心发现：dnpc 与 snpc 的分离，本质上是为了处理<strong>程序控制流（Control Flow）</strong>的改变。</p>
+<blockquote>
+<p>实现差异化的契机：特定汇编指令
+由特定类型的指令人为制造的。（跳转）</p>
+</blockquote>
+<p>触发者：控制流指令（Control Flow Instructions），如 跳转 (jal/jalr) 和 分支 (beq/bne)。
+行为：这些指令在执行阶段（Pattern Matching 命中后），会显式覆写 dnpc 的值。（decode_exec中展开实现）
+结果：dnpc 指向了新的跳转目标，而 snpc 依然指向内存中的下一行（并可能被保存到寄存器 ra 中作为回来的路）。</p>
+<h4 id="decode_exec">三、译码与执行详解——decode_exec展开后<a class="headerlink" href="#decode_exec" title="Permanent link">&para;</a></h4>
+<h5 id="macro-expansion">准备阶段 (Macro Expansion)<a class="headerlink" href="#macro-expansion" title="Permanent link">&para;</a></h5>
+<p>预处理器把宏铺开</p>
+<h5 id="pattern-parsing">解析阶段 (Pattern Parsing)<a class="headerlink" href="#pattern-parsing" title="Permanent link">&para;</a></h5>
+<p>输入：人类写的 "???? 0011" 字符串。
+动作：pattern_decode 函数介入。
+产出：生成三把钥匙 —— key (特征值), mask (过滤器), shift (对齐位移)。</p>
+<h5 id="matching">匹配阶段 (Matching)<a class="headerlink" href="#matching" title="Permanent link">&para;</a></h5>
+<p>提取：提取inst。
+变形：(uint64_t)inst &gt;&gt; shift (调整位置，统一位宽)。强转是为了“类型一致性”和“通用性，能处理各种长度的指令模式
+过滤：&amp; mask (只保留关键位，把 ? 的位置全部抹零)。
+比对：== key (剩下的位是不是我们要找的？)。</p>
+<h5 id="execute-escape">执行与逃生 (Execute &amp; Escape)<a class="headerlink" href="#execute-escape" title="Permanent link">&para;</a></h5>
+<p>命中：如果比对成功 -&gt; 提取操作数 -&gt; 修改 PC/寄存器 -&gt; goto 跳到终点。
+未命中：if 失败 -&gt; 退出当前代码块 -&gt; 继续向下执行，尝试匹配下一个 INSTPAT。</p>
+<p><strong>tip:Opcode 与 Funct 的层级关系</strong>
+*  Opcode 究竟是干嘛的？为什么有了它还需要 Funct3/Funct7？
+Opcode ：是<strong>“界/门”</strong>（大类）。
+核心作用是告诉 CPU “怎么看待剩下的 25 个 bit”（即确定指令格式）。
+NEMU 中的体现：INSTPAT 中的 key 和 mask，大部分就是在匹配 Opcode。
+Funct3 (3 bits) &amp; Funct7 (7 bits)：这是<strong>“种/属”</strong>（具体动作）。
+Opcode 决定了去哪个部门办事（去 ALU 算术单元，还是去 LSU 存储单元）。
+Funct 决定了具体办什么业务。
+*  为什么不把 Opcode 做大一点，省掉 Funct？
+为了电路复用。</p>
+<p><strong>拆解 RISC-V 指令</strong>
+*  R1：一条 RISC-V 指令分几块？
+以最复杂的 R 型指令（寄存器-寄存器运算）为例，32 位是这样切的：
+funct7(7) | rs2(5) | rs1(5) | funct3(3) | rd(5) | opcode(7)
+*  R2：两个操作数在寄存器的位置？
+rs1 (Source Register 1)：第 15-19 位。
+rs2 (Source Register 2)：第 20-24 位。
+注意：这里存的是索引号（0~31）。CPU 拿到这个号，去寄存器堆（Register File）里查表，才能拿到真正的数值。
+*  R3：rd 是啥？
+rd (Destination Register)：第 7-11 位。
+含义：“目标寄存器”。算完的结果要写回给谁？就写给 rd 指向的那个寄存器。</p>
+<h4 id="pc">四、更新pc<a class="headerlink" href="#pc" title="Permanent link">&para;</a></h4>
+<ul>
+<li>为什么把cpu.pc更新为dnpc，，，因为dnpc才是指令真正的走向</li>
+</ul>
+<h4 id="makefile-nemu">自动化：Makefile 充当了连接主机工具链与 NEMU 运行时的桥梁，实现了从源码到模拟器运行的全链路自动化。<a class="headerlink" href="#makefile-nemu" title="Permanent link">&para;</a></h4>
+<p>就是说，当你深入思考，发现了一个你并不能知道的，一般处在模拟器和主机交接黑盒子时，往往是makefile中的自动化操作</p>
+<h4 id="knowledge-inventory">技术债清单（Knowledge Inventory）<a class="headerlink" href="#knowledge-inventory" title="Permanent link">&para;</a></h4>
+<p>🏷️ Tag 1: GCC 扩展语法 - 标签地址 (Labels as Values)
+代码体现：&amp;&amp;__instpat_end_ 和 goto *ptr;
+知识点：标准 C 语言的 goto 只能接标签名。但 GCC 允许你用 &amp;&amp; 获取标签的内存地址，存到指针里，然后用 goto * 进行间接跳转。
+用途：常用于实现高效的解释器（Threaded Code），比 switch-case 更快。
+🏷️ Tag 2: 宏的局部作用域 (Do-While-Zero Idiom)
+代码体现：do { ... } while(0)
+知识点：在宏定义中包裹代码块的标准写法。
+用途：
+允许在宏里定义局部变量（如 key, mask）而不污染外部。
+让宏在 if-else 语句中表现得像一个真正的函数调用，不会因为分号问题导致语法错误。
+🏷️ Tag 4: 字符串字面量拼接
+代码体现："???????" "?????..."
+知识点：C 语言中，两个相邻的字符串字面量会自动合并。
+用途：在写很长的二进制模式串时，可以分段写，增加可读性。</p>
+<h3 id="1293h">📅 1.29：汇编指令补充过程中的收获（指令本身的<code>二进制表示</code>内涵）🕊️（3h）<a class="headerlink" href="#1293h" title="Permanent link">&para;</a></h3>
+<h4 id="_4">对立即数分布规则（很不规则的但确实规则的规则）<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h4>
+<ul>
+<li>
+<p>钉子户
+RISC-V 指令集里有绝对不能动的，Rs1 (源寄存器，占 15-19 位)，Opcode 和 Rd。因为硬件电路必须第一时间找到它们，它们不能动。</p>
+</li>
+<li>
+<p>小弟的困境
+I-Type (12位立即数，小弟) 必须要和“钉子户” Rs1 合作（做运算），所以它绝对不能覆盖 15-19 位。</p>
+</li>
+<li>
+<p>绝对空旷
+放眼望去，指令里只有 高位 (20-31位) 是没人抢的。于是，只能被迫搬家，把自己的核心数据 (1-10位) 搬到了 21-30位，把符号位插在 31位。</p>
+</li>
+<li>
+<p>大哥照顾小弟
+J-Type (20位立即数，大哥) 不需要 Rs1，原本可以独占低位。但为了<code>电路复用</code>，大哥决定迁就小弟：把 1-10 位放在了指令的 21-30 位，这样硬件连线不用变。</p>
+</li>
+<li>
+<p>大哥被迫解体
+代价：大哥的 头 (符号位) 被锁死在 31 位，身子 (1-10位) 为了照顾小弟被锁死在 21-30 位，剩下的手脚 (11-19位) 只能塞回 12-19 位那些剩下的缝隙里。
+结果： J-Type 在我们眼里变成了“乱序拼图”，但在电路眼里，这是最完美的<code>一家亲</code>。</p>
+</li>
+<li>
+<p>算术右移 (srai) 和 逻辑右移 (srl) 的本质区别。
+C 语言的 &gt;&gt; 行为取决于左操作数的类型。
+如果是 unsigned，它补 0（逻辑右移）。
+如果是 signed，它补符号位（算术右移）。
+应用：所以你在写 srai 时，必须加上(sword_t)强转，把这个数当有符号数处理，补符号位</p>
+</li>
+</ul>
+<h3 id="1303h">📅 1.30：汇编指令补充过程中的收获（指令所实现操作中的<code>位</code>）🕊️（3h）<a class="headerlink" href="#1303h" title="Permanent link">&para;</a></h3>
+<h4 id="sext">警惕“惯性思维”、符号扩展（SEXT）的隐形陷阱<a class="headerlink" href="#sext" title="Permanent link">&para;</a></h4>
+<p><strong>问题现象+思维误区</strong>
+在实现 lh (Load Halfword) 指令时，测试用例报错。</p>
+<p>预期行为：直接调用Mr函数，对结果不做处理——有其他类似指令+imm的普遍的不处理行为，使以为所有的<code>SEXT</code>都在<code>decode_oprand</code>或相关函数中被实现
+实际行为：需要进行针对性的格式转换，从小往大慢慢变
+后果：导致后续的分支判断或算术运算逻辑完全错误。
+<strong>深度技术复盘</strong>
+<em>核心矛盾：</em>
+Mr的倔强---------Mr (内存读取函数) 返回的是 word_t (无符号数)
+C语言的倔强-------而 C 语言在将“短无符号数”赋值给“长有符号数”时，默认执行的是零扩展 (Zero Extension)
+<code>性转</code>-----(int16_t) 用来将数据有符号化，对于Mr的2字节返回结果，int16_t先将结果看作有符号结果</p>
+<blockquote>
+<p>中间这个玩意就是用来决定前面的扩展行为的，因为前面的扩展（大位）<code>看人下菜</code>😶‍🌫️
+<code>基因扩容</code>----sword_t，用来把数据进行针对性扩展，根据<strong>逻辑</strong></p>
+</blockquote>
+<p><strong>逻辑</strong></p>
+<blockquote>
+<p>对无符号进行补0，对有符号进行补符号位（最高位的那个）</p>
+</blockquote>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
